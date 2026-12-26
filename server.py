@@ -283,6 +283,25 @@ def kill(proc):
 
 def job_action(job_id, action):
     with LOCK:
+        if action == "clear-failed":
+            for j in list(STATE["jobs"]):
+                if j.get("status") == "error":
+                    p = PROCS.get(j["id"])
+                    if p:
+                        kill(p)
+                    STATE["jobs"].remove(j)
+            save_state()
+            pump()
+            return
+        if action == "clear-all":
+            for j in list(STATE["jobs"]):
+                p = PROCS.get(j["id"])
+                if p:
+                    kill(p)
+            STATE["jobs"].clear()
+            save_state()
+            pump()
+            return
         job = next((j for j in STATE["jobs"] if j["id"] == job_id), None)
         if not job:
             return
