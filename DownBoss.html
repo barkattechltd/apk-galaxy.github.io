@@ -20,6 +20,8 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .tiles span{height:90px;border-radius:20px;background:var(--accent);display:flex;align-items:center;justify-content:center}
 .tiles svg.i{width:44px;height:44px}
 .hero:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 40%,var(--bg))}
+.ad-banner{margin:14px 20px 0;min-height:90px;display:flex;justify-content:center;align-items:center;overflow:hidden}
+.ad-banner iframe{max-width:100%!important}
 .logo{position:absolute;z-index:1;left:0;right:0;top:66px;display:flex;justify-content:center;align-items:center;gap:10px;font-size:44px;font-weight:900;color:var(--accent)}
 .logo svg{width:48px;height:48px}
 .search{display:flex;align-items:center;gap:12px;margin:0 36px;padding:8px 10px 8px 20px;border:1px solid var(--line);border-radius:50px;background:var(--bg2);position:relative;z-index:2}
@@ -48,8 +50,7 @@ h2{font-size:17px;margin:14px 0 8px}
 .btn.wide{width:100%;margin-top:10px}
 .btn svg.i{width:20px;height:20px}
 .banner{width:100%;border-radius:12px;display:block;margin-bottom:8px}
-.avatar{width:110px;height:110px;border-radius:50%;object-fit:cover;display:block;margin-bottom:8px}
-select{background:var(--card);border-radius:24px;padding:10px 14px}
+.avatar{width:110px;height:110px;border-radius:50%;object-fit:cover;display:block;margin-bottom:8px}select{background:var(--card);border-radius:24px;padding:10px 14px}
 nav{position:fixed;bottom:0;left:0;right:0;background:var(--bg2);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:20;padding-bottom:env(safe-area-inset-bottom)}
 nav button{flex:1;max-width:280px;padding:12px 0 10px;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--dim);font-size:13px}
 nav button.on{color:var(--accent);font-weight:700}
@@ -110,6 +111,18 @@ nav .wrap{position:relative;display:flex}
       <input id="query" placeholder="Search to download" autocomplete="off" enterkeyhint="search">
       <button class="go" aria-label="Search"></button>
     </form>
+    <div class="ad-banner">
+<script>
+  atOptions = {
+    'key' : 'f5887624fc917bf5a71412361295daf7',
+    'format' : 'iframe',
+    'height' : 90,
+    'width' : 728,
+    'params' : {}
+  };
+</script>
+<script data-cfasync="false" src="https://bellnewyork.org/22/f5887624fc917bf5a71412361295daf7"></script>
+    </div>
     <div class="pad">
       <div id="jobs"></div>
       <div id="result"></div>
@@ -290,7 +303,7 @@ $("#result").addEventListener("click", async ev => {
 function formatSheet(r) {
   if (r.type !== "video") return toast("No formats found for this item");
   const opt = (kind, i, ic, name, tag, bytes, hidden) => '<button class="opt' + (hidden ? " hidden more" : "") + '" data-kind="' + kind + '" data-i="' + i + '">' + icon(ic) + '<span class="name">' + esc(name) + (tag ? '<span class="tag">' + tag + "</span>" : "") + "</span><small>" + (bytes ? size(bytes) : "") + '</small><span class="radio">' + icon("check") + "</span></button>";
-  let h = "<h2>Download</h2><div class='title'>" + esc(r.title) + "</div><div class='label'>Music</div>"
+  let h = "<h2>Download</h2><div class='title'>" + esc(r.title) + "</div><div id='sheet-ad' class='ad-banner'></div><div class='label'>Music</div>"
     + opt("audio", 0, "music", "Original audio", "", r.audio_size) + opt("mp3", 0, "music", "Classic MP3", "", 0)
     + "<div class='label'>Video</div>";
   r.videos.forEach((v, i) => h += opt("video", i, "video", v.label, v.tag, v.size, i > 3));
@@ -298,6 +311,16 @@ function formatSheet(r) {
   h += '<button class="btn primary wide" id="start">' + icon("download") + "Download</button>";
   if (r.thumb) h += '<button class="btn wide" id="thumb-only">' + icon("image") + "Download thumbnail only (HD)</button>";
   openSheet(h);
+  var adBox = document.getElementById('sheet-ad');
+  if(adBox){
+    var s1 = document.createElement('script');
+    s1.innerHTML = "atOptions = {'key':'f5887624fc917bf5a71412361295daf7','format':'iframe','height':90,'width':728,'params':{}};";
+    var s2 = document.createElement('script');
+    s2.setAttribute('data-cfasync','false');
+    s2.src = 'https://bellnewyork.org/22/f5887624fc917bf5a71412361295daf7';
+    adBox.appendChild(s1);
+    adBox.appendChild(s2);
+  }
   let pick = r.videos.length ? {kind: "video", i: 0} : {kind: "audio", i: 0};
   const mark = () => document.querySelectorAll(".opt[data-kind]").forEach(o => o.classList.toggle("on", o.dataset.kind === pick.kind && +o.dataset.i === pick.i));
   mark();
