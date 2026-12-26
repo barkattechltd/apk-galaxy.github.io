@@ -351,7 +351,10 @@ function drawJobs() {
       + '<button class="btn" data-job="' + j.id + '" data-act="' + (paused ? "resume" : "pause") + '">' + icon(paused ? "play" : "pause") + (paused ? "Resume" : "Pause") + "</button>"
       + '<button class="btn" data-job="' + j.id + '" data-act="stop">' + icon("stop") + "Stop</button></div></div>";
   }).join("");
-  if (html !== drawn.jobs) { $("#jobs").innerHTML = html; drawn.jobs = html; }
+  const failed = state.jobs.filter(j => j.status === "error").length;
+  const clearBtn = failed ? '<div class="actions" style="margin-bottom:12px"><button class="btn" data-job="all" data-act="clear-failed">Clear Failed (' + failed + ')</button><button class="btn" data-job="all" data-act="clear-all">Clear All</button></div>' : "";
+  const finalHtml = clearBtn + html;
+  if (finalHtml !== drawn.jobs) { $("#jobs").innerHTML = finalHtml; drawn.jobs = finalHtml; }
   $("#show-jobs").innerHTML = icon("download") + (state.jobs.length ? '<span class="badge">' + state.jobs.length + "</span>" : "");
 }
 $("#jobs").addEventListener("click", ev => {
