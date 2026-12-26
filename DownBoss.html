@@ -357,9 +357,26 @@ function drawJobs() {
   if (finalHtml !== drawn.jobs) { $("#jobs").innerHTML = finalHtml; drawn.jobs = finalHtml; }
   $("#show-jobs").innerHTML = icon("download") + (state.jobs.length ? '<span class="badge">' + state.jobs.length + "</span>" : "");
 }
-$("#jobs").addEventListener("click", ev => {
+$("#jobs").addEventListener("click", async ev => {
   const b = ev.target.closest("[data-job]");
-  if (b) send("/api/job", {id: b.dataset.job, action: b.dataset.act});
+  if (!b) return;
+  const act = b.dataset.act;
+  if (act === "clear-failed") {
+    for (const j of state.jobs.filter(x => x.status === "error")) {
+      try { await api("/api/job", {id: j.id, action: "stop"}); } catch(e) {}
+    }
+    await refresh();
+    toast("Failed cleared");
+    return;
+  }
+  if (act === "clear-all") {
+    for (const j of [...state.jobs]) {
+      try { await api("/api/job", {id: j.id, action: "stop"}); } catch(e) {}
+    }
+    await refresh();
+    return;
+  }
+  send("/api/job", {id: b.dataset.job, action: act});
 });
 $("#show-jobs").onclick = () => state.jobs.length ? $("#jobs").scrollIntoView({behavior: "smooth"}) : showTab("play");
 $("#form").addEventListener("submit", ev => {
