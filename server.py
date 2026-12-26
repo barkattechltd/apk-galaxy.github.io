@@ -55,7 +55,15 @@ def save_state():
         tmp.replace(STATE_FILE)
 
 def ytdlp_base():
-    cmd = [sys.executable, "-m", "yt_dlp", "--ignore-config", "--no-warnings"]
+    cmd = [sys.executable, "-m", "yt_dlp", "--ignore-config", "--no-warnings",
+           "--extractor-args", "youtube:player_client=android,web",
+           "--extractor-args", "youtube:player_skip=webpage",
+           "--no-check-certificates"]
+    # Cookies খুঁজো - Render Secret File / Local file
+    for p in [Path("/etc/secrets/cookies.txt"), APP_DIR / "cookies.txt", Path(os.environ.get("COOKIES_FILE", "")) if os.environ.get("COOKIES_FILE") else None]:
+        if p and p.exists() and p.stat().st_size > 100:
+            cmd += ["--cookies", str(p)]
+            break
     if not shutil.which("deno") and shutil.which("node"):
         cmd += ["--js-runtimes", "node"]
     return cmd
